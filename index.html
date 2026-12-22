@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>НОВАЯ РОССИЯ — 1991–2008 | Интерактивная хроника эпохи</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b16; --panel:rgba(13,20,38,.82); --line:rgba(255,255,255,.09);
+  --red:#e03131; --blue:#3b82f6; --white:#f4f7ff; --muted:#8fa3c8; --gold:#ffcf6b;
+  --font-head:'Russo One',Impact,'Arial Narrow',sans-serif;
+  --font-body:'PT Sans',Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:var(--font-body);overflow-x:hidden;line-height:1.65}
+/* фон-канвас и световой след за курсором */
+#bg{position:fixed;inset:0;z-index:0}
+#glow{position:fixed;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:1;
+  background:radial-gradient(circle,rgba(59,130,246,.16),rgba(224,49,49,.07) 45%,transparent 70%);
+  transform:translate(-50%,-50%);transition:opacity .4s;mix-blend-mode:screen}
+/* плёночные линии поверх всего */
+.scan{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.10) 3px 4px)}
+.vign{position:fixed;inset:0;z-index:59;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.5))}
+/* прогресс и меню */
+#bar{position:fixed;top:0;left:0;height:4px;width:0;z-index:100;
+  background:linear-gradient(90deg,#fff,#3b82f6,#e03131)}
+nav{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;align-items:center;gap:6px;
+  padding:14px 26px;background:rgba(7,11,22,.75);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .logo{font-family:var(--font-head);letter-spacing:2px;font-size:15px;color:var(--white);margin-right:auto}
+nav .logo i{color:var(--red);font-style:normal}
+nav button{font-family:var(--font-head);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--muted);background:transparent;border:1px solid var(--line);padding:9px 14px;border-radius:8px;cursor:pointer;transition:.25s}
+nav button:hover,nav button.on{color:#fff;border-color:var(--red);background:rgba(224,49,49,.15);transform:translateY(-2px)}
+/* герой */
+.hero{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;padding:120px 20px 60px}
+.hero .kick{font-family:var(--font-head);color:var(--gold);letter-spacing:6px;font-size:13px;margin-bottom:18px}
+.hero h1{font-family:var(--font-head);font-size:clamp(40px,8vw,110px);line-height:1.02;letter-spacing:2px;
+  background:linear-gradient(180deg,#fff 30%,#8fb3ff 70%,#3b82f6);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 30px rgba(59,130,246,.35))}
+.hero h1 span{display:block;font-size:.42em;color:var(--red);background:none;-webkit-text-fill-color:var(--red);letter-spacing:14px;margin-top:10px}
+.hero p{max-width:760px;color:var(--muted);margin:26px auto 34px;font-size:18px}
+.hero .btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.btn{font-family:var(--font-head);letter-spacing:1.5px;text-transform:uppercase;font-size:13px;cursor:pointer;
+  padding:15px 30px;border-radius:12px;border:1px solid rgba(255,255,255,.2);color:#fff;background:rgba(255,255,255,.05);transition:.25s}
+.btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 12px 30px rgba(59,130,246,.35)}
+.btn.red{background:linear-gradient(135deg,#e03131,#b91c1c);border-color:transparent}
+.btn.blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-color:transparent}
+/* 3D-куб */
+.scene{width:170px;height:170px;perspective:800px;margin:44px auto 0}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(24deg);transition:transform .1s}
+.cube .f{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  border:2px solid rgba(255,255,255,.5);backdrop-filter:blur(2px);font-family:var(--font-head);font-size:22px}
+.f .st{font-size:30px;color:var(--gold);text-shadow:0 0 14px rgba(255,207,107,.8)}
+.f1{background:rgba(255,255,255,.10)} .f2{background:rgba(59,130,246,.28)} .f3{background:rgba(224,49,49,.32)}
+.f4{background:rgba(255,255,255,.10)} .f5{background:rgba(59,130,246,.28)} .f6{background:rgba(224,49,49,.32)}
+.f1{transform:rotateY(0deg) translateZ(85px)} .f2{transform:rotateY(90deg) translateZ(85px)}
+.f3{transform:rotateY(180deg) translateZ(85px)} .f4{transform:rotateY(-90deg) translateZ(85px)}
+.f5{transform:rotateX(90deg) translateZ(85px)} .f6{transform:rotateX(-90deg) translateZ(85px)}
+.hint{color:var(--muted);font-size:12px;letter-spacing:2px;margin-top:12px;text-transform:uppercase;font-family:var(--font-head)}
+/* бегущая строка */
+.ticker{position:relative;z-index:2;width:100%;overflow:hidden;background:rgba(224,49,49,.14);border-top:1px solid rgba(224,49,49,.4);border-bottom:1px solid rgba(224,49,49,.4)}
+.ticker .inner{display:inline-block;white-space:nowrap;padding:10px 0;font-family:var(--font-head);letter-spacing:2px;font-size:13px;
+  animation:mq 55s linear infinite}
+.ticker b{color:var(--gold)}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* секции */
+section{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:90px 22px}
+.sec-head{margin-bottom:44px}
+.sec-head .tag{font-family:var(--font-head);color:var(--red);letter-spacing:4px;font-size:12px;text-transform:uppercase}
+.sec-head h2{font-family:var(--font-head);font-size:clamp(28px,4.5vw,52px);margin-top:8px}
+.sec-head p{color:var(--muted);max-width:820px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(8px)}
+/* хроника */
+.tl{position:relative;padding-left:26px}
+.tl::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,#fff,#3b82f6,#e03131)}
+.tl-item{position:relative;margin-bottom:26px}
+.tl-item::before{content:"";position:absolute;left:-24px;top:26px;width:12px;height:12px;border-radius:50%;
+  background:var(--red);box-shadow:0 0 0 4px rgba(224,49,49,.25)}
+.year-card{overflow:hidden;transition:.35s}
+.year-card:hover{border-color:rgba(224,49,49,.5);box-shadow:0 16px 50px rgba(0,0,0,.45)}
+.year-head{display:flex;align-items:center;gap:18px;padding:20px 24px;cursor:pointer;user-select:none}
+.year-num{font-family:var(--font-head);font-size:34px;color:#fff;min-width:96px}
+.year-name{color:var(--muted);font-size:15px;flex:1}
+.year-arrow{font-size:20px;color:var(--muted);transition:.3s}
+.tl-item.open .year-arrow{transform:rotate(180deg);color:var(--red)}
+.year-body{max-height:0;overflow:hidden;transition:max-height .5s ease}
+.tl-item.open .year-body{max-height:1200px}
+.year-inner{padding:0 26px 26px;display:grid;grid-template-columns:1.6fr 1fr;gap:24px}
+.year-inner ul{list-style:none}
+.year-inner li{padding:9px 0 9px 22px;position:relative;border-bottom:1px dashed var(--line)}
+.year-inner li::before{content:"★";position:absolute;left:0;color:var(--gold);font-size:11px;top:13px}
+.year-img{align-self:start;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.year-img img{width:100%;display:block;filter:saturate(.85) contrast(1.05)}
+.year-img .cap{font-size:12px;color:var(--muted);padding:8px 10px;background:rgba(0,0,0,.3)}
+.ph{display:flex;align-items:center;justify-content:center;min-height:150px;color:#3a4a6e;font-family:var(--font-head);font-size:11px;letter-spacing:2px}
+/* личности */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:22px}
+.person{overflow:hidden;transition:.3s;transform-style:preserve-3d}
+.person:hover{box-shadow:0 22px 60px rgba(59,130,246,.22);border-color:rgba(59,130,246,.55)}
+.person .pimg{height:250px;background:linear-gradient(135deg,#16233f,#0b1324);overflow:hidden;position:relative}
+.person img{width:100%;height:100%;object-fit:cover;object-position:top center;filter:saturate(.9)}
+.person .pbody{padding:18px 20px 22px}
+.person h3{font-family:var(--font-head);font-size:19px;margin-bottom:4px}
+.person .role{color:var(--gold);font-size:12px;letter-spacing:1px;text-transform:uppercase;font-family:var(--font-head)}
+.person p{color:var(--muted);font-size:14px;margin-top:10px}
+/* цифры */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.stat{padding:30px 24px;text-align:center;transition:.3s}
+.stat:hover{border-color:var(--gold);transform:translateY(-6px)}
+.stat .n{font-family:var(--font-head);font-size:44px;color:var(--gold)}
+.stat .l{color:var(--muted);font-size:14px;margin-top:8px}
+/* викторина */
+.quiz{padding:34px}
+.quiz .q{font-family:var(--font-head);font-size:22px;margin-bottom:20px}
+.quiz .opt{display:block;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  color:#fff;padding:14px 18px;border-radius:12px;margin-bottom:10px;cursor:pointer;font-family:var(--font-body);font-size:16px;transition:.2s}
+.quiz .opt:hover{border-color:var(--blue);background:rgba(59,130,246,.12);transform:translateX(6px)}
+.quiz .opt.ok{border-color:#34d399;background:rgba(52,211,153,.18)}
+.quiz .opt.bad{border-color:var(--red);background:rgba(224,49,49,.18)}
+.quiz .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:16px}
+.quiz .again{margin-top:14px}
+.result{font-family:var(--font-head);font-size:20px;color:var(--gold);margin-top:14px}
+/* галерея */
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.gal .g{overflow:hidden}
+.gal .g .gi{height:230px;background:linear-gradient(135deg,#141e36,#0a1120)}
+.gal img{width:100%;height:100%;object-fit:cover;transition:.6s}
+.gal .g:hover img{transform:scale(1.08)}
+.gal .cap{padding:12px 16px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.gal .cap b{color:#fff;font-family:var(--font-head)}
+footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:40px 22px;text-align:center;color:var(--muted);font-size:13px}
+#top{position:fixed;right:26px;bottom:26px;z-index:80;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(13,20,38,.9);color:#fff;font-size:22px;cursor:pointer;opacity:0;pointer-events:none;transition:.3s}
+#top.show{opacity:1;pointer-events:auto}
+#top:hover{border-color:var(--red);transform:translateY(-4px)}
+.reveal{opacity:0;transform:translateY(34px);transition:.7s}
+.reveal.vis{opacity:1;transform:none}
+@media(max-width:760px){
+  .year-inner{grid-template-columns:1fr}
+  nav{flex-wrap:wrap;padding:10px 14px}
+  .year-num{min-width:72px;font-size:26px}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="glow"></div>
+<div class="scan"></div><div class="vign"></div>
+<div id="bar"></div>
+
+<nav>
+  <div class="logo">НОВАЯ<i>РОССИЯ</i> · 1991–2008</div>
+  <button data-go="hero" class="on">Главная</button>
+  <button data-go="timeline">Хроника</button>
+  <button data-go="people">Личности</button>
+  <button data-go="stats">Цифры</button>
+  <button data-go="quiz">Викторина</button>
+  <button data-go="gallery">Галерея</button>
+</nav>
+
+<header class="hero" id="hero">
+  <div class="kick">Интерактивная хроника эпохи · 1991 — 2008</div>
+  <h1>НОВАЯ РОССИЯ<span>семнадцать лет перемен</span></h1>
+  <p>От падения СССР и «шоковой терапии» до дефолта, войн, олигархов и нефтяного роста. Восемнадцать лет, изменивших страну: наведите курсор — фон ответит, покрутите куб — время тоже вращается.</p>
+  <div class="btns">
+    <button class="btn red" data-go="timeline">Открыть хронику</button>
+    <button class="btn blue" data-go="quiz">Пройти викторину</button>
+    <button class="btn" data-go="people">Лица эпохи</button>
+  </div>
+  <div class="scene"><div class="cube" id="cube">
+    <div class="f f1"><span class="st">★</span>1991</div>
+    <div class="f f2"><span class="st">★</span>1995</div>
+    <div class="f f3"><span class="st">★</span>1998</div>
+    <div class="f f4"><span class="st">★</span>2000</div>
+    <div class="f f5"><span class="st">★</span>2003</div>
+    <div class="f f6"><span class="st">★</span>2008</div>
+  </div></div>
+  <div class="hint">потяните куб мышью · фон живой</div>
+</header>
+
+<div class="ticker"><div class="inner" id="ticker"></div></div>
+
+<section id="timeline">
+  <div class="sec-head reveal">
+    <div class="tag">Хроника</div>
+    <h2>Год за годом: 1991 → 2008</h2>
+    <p>Нажмите на любой год, чтобы раскрыть карточку. Внутри — ключевые события, цифры и фотографии эпохи.</p>
+  </div>
+  <div class="tl" id="tl"></div>
+</section>
+
+<section id="people">
+  <div class="sec-head reveal">
+    <div class="tag">Лица эпохи</div>
+    <h2>Люди, которые меняли страну</h2>
+    <p>Реформаторы и критики реформ, политики и олигархи. Наклоняйте карточки курсором — они трёхмерные.</p>
+  </div>
+  <div class="grid" id="pgrid"></div>
+</section>
+
+<section id="stats">
+  <div class="sec-head reveal">
+    <div class="tag">Экономика без прикрас</div>
+    <h2>Цифры эпохи</h2>
+    <p>Прокрутите до блока — счётчики оживут.</p>
+  </div>
+  <div class="stats">
+    <div class="stat card reveal"><div class="n" data-n="2500" data-s="%">0%</div><div class="l">инфляция в России за 1992 год после либерализации цен</div></div>
+    <div class="stat card reveal"><div class="n" data-txt="1 : 1000">0</div><div class="l">деноминация рубля с 1 января 1998 года</div></div>
+    <div class="stat card reveal"><div class="n" data-n="147" data-p="$" data-s="">0</div><div class="l">пиковая цена барреля нефти, июль 2008 года</div></div>
+    <div class="stat card reveal"><div class="n" data-txt="≈7%">0</div><div class="l">среднегодовой рост ВВП России в 1999–2008 годах</div></div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="sec-head reveal">
+    <div class="tag">Проверь себя</div>
+    <h2>Викторина «Эпоха 1991–2008»</h2>
+    <p>Шесть вопросов о событиях, которые вы только что прочитали.</p>
+  </div>
+  <div class="card quiz reveal" id="quizBox"></div>
+</section>
+
+<section id="gallery">
+  <div class="sec-head reveal">
+    <div class="tag">Фотохроника</div>
+    <h2>Кадры эпохи</h2>
+    <p>Снимки с Wikimedia Commons: Беловежская пуща, ваучер 1992 года, «Курск» и другие вехи.</p>
+  </div>
+  <div class="gal" id="gal"></div>
+</section>
+
+<footer>
+  НОВАЯ РОССИЯ · интерактивный проект · фотографиям — 1991–2008 гг.<br>
+  Изображения: Wikimedia Commons (фото РИА Новости, ТАСС, пресс-службы Президента РФ, лицензии CC BY / CC BY-SA).<br>
+  Сделано с ★ специально для вас.
+</footer>
+<button id="top" title="Наверх">↑</button>
+
+<script>
+/* ---------- ДАННЫЕ: ХРОНИКА ---------- */
+const C = "https://commons.wikimedia.org/wiki/Special:FilePath/";
+const TIMELINE = [
+{y:1991,n:"Рождение новой России",items:[
+ "12 июня — первые всенародные выборы президента РСФСР: побеждает Борис Ельцин (57,3% голосов).",
+ "19–21 августа — путч ГКЧП: танки в Москве, Ельцин обращается к толпе с брони у Белого дома. Мятеж проваливается за три дня.",
+ "1 октября — начало ваучерной приватизации: каждый гражданин получает «кусок госсобственности».",
+ "8 декабря — Беловежские соглашения Ельцина, Кравчука и Шушкевича: СССР прекращает существование, создаётся СНГ.",
+ "25 декабря — над Кремлём спускают красный флаг и поднимают бело-сине-красный; Михаил Горбачёв подписывает отставку."],
+ img:{src:C+"Boris_Yeltsin_22_August_1991-1.jpg?width=800",cap:"22 августа 1991: Ельцин у Белого дома, триколор становится государственным символом"}},
+{y:1992,n:"Шоковая терапия",items:[
+ "2 января — либерализация цен: полки опустели на неделю, а за год цены выросли примерно в 26 раз.",
+ "Гайдаровское правительство реформирует экономику за месяцы: свобода торговли, обвал рубля, дефицит уходит в прошлое.",
+ "Апрель — первый визит президента России в США: Ельцин у Буша в Кэмп-Дэвиде.",
+ "1 октября — у россиян на руках 148 миллионов приватизационных ваучеров.",
+ "Доллар растёт с ~125 до ~415 рублей за год — зарплаты и сбережения тают на глазах."],
+ img:{src:C+"Voucher_(1992).jpg?width=700",cap:"Приватизационный чек — ваучер образца 1992 года"}},
+{y:1993,n:"Кризис власти",items:[
+ "Весна-лето — противостояние президента и Верховного Совета доходит до кровавых стычек на улицах Москвы.",
+ "21 сентября — указ №1400: Ельцин распускает парламент; Конституционный суд называет это неконституционным.",
+ "4 октября — танки обстреливают Белый дом: около 150 погибших, самый кровавый день в Москве со времён революции.",
+ "12 декабря — референдум принимает новую Конституцию с сильной президентской властью; на выборах в Думу сенсационно вторая — ЛДПР Жириновского (22,9%).",
+ "Инфляция за год — около 840%: деньги обесцениваются быстрее, чем их успевают получить."]},
+{y:1994,n:"Чёрный вторник и Чечня",items:[
+ "11 октября — «чёрный вторник»: рубль падает на 23% за день, с 3081 до 3926 за доллар.",
+ "Февраль — Федеративное соглашение с Татарстаном: «Берите суверенитета столько, сколько сможете проглотить» — формула Ельцина для регионов.",
+ "Лето — крах «МММ» Маавди: миллионы вкладчиков теряют сбережения, лозунги «Я не халявщик, я партнёр» ещё звучат из телевизоров.",
+ "11 декабря — ввод федеральных войск в Чечню: начинается Первая чеченская война.",
+ "Готовятся залоговые аукционы — за кредиты бюджету банки получат крупнейшие активы страны."]},
+{y:1995,n:"Война и залоговые аукционы",items:[
+ "14–19 июня — захват больницы в Будённовске: отряд Басаева берёт в заложники до 1500 человек.",
+ "Осень — залоговые аукционы: «ЮКОС», «Сибнефть», «Норникель» уходят банкам за доли реальной стоимости. Рождается олигархия.",
+ "17 декабря — выборы в Думу: побеждает КПРФ Зюганова (22,3%), рейтинг Ельцина — около 5%.",
+ "НТВ и новая частная пресса становятся главным контрфоном выборов и власти.",
+ "Инфляция впервые падает до двузначных значений — 131% за год против 840% двумя годами ранее."]},
+{y:1996,n:"«Голосуй или проиграешь»",items:[
+ "Июнь-июль — драматичные президентские выборы: второй тур, Ельцин против Зюганова — 53,8% против 40,3%.",
+ "Перед вторым туром Ельцин переносит инфаркт — о диагнозе общественности сообщат не сразу.",
+ "«Коробка из-под ксерокса» с полмиллиона долларов у кампании — громкий скандал, лишь первый из множества.",
+ "31 августа — Хасавюртовские соглашения Александра Лебедя: Первая чеченская война заканчивается без мира.",
+ "Инфляция — 21,8%: экономика впервые за пятилетку почти не растёт, зато рубль наконец стабилен."],
+ img:{src:C+"Evstafiev-general-alexander-lebed17oct96.jpg?width=600",cap:"Генерал Александр Лебедь, октябрь 1996 — автор Хасавюрта"}},
+{y:1997,n:"Мирный договор и молодые реформаторы",items:[
+ "12 мая — подписан первый в истории мирный договор России и Чечни: Аслан Масхадов и Ельцин встречаются в Кремле.",
+ "Март — «правительство молодых реформаторов»: Чубайс и Немцов в Белом доме, вторая часть Налогового кодекса.",
+ "Объявлена деноминация рубля: с 1 января 1998 года убирают три нуля.",
+ "2 апреля — Договор о Союзе России и Белоруссии.",
+ "Июль — азиатский финансовый кризис: Таиланд лопнул, нефть начала дешеветь. Ещё никто не знает, что удар придёт в Россию."]},
+{y:1998,n:"ДЕФОЛТ",items:[
+ "1 января — деноминация: новые деньги 1:1000, купюры с городами вместо портретов вождей.",
+ "23 марта — Ельцин отправляет в отставку правительство Черномырдина; новым премьером становится 35-летний Сергей Кириенко.",
+ "17 августа — дефолт по ГКО и девальвация: валютный коридор отменён, к концу года доллар стоит около 20 рублей.",
+ "Рухнули Инкомбанк, СБС-Агро и десятки банков; вкладчики стоят в очередях, зарплаты заморожены на месяцы.",
+ "Сентябрь — правительство Евгения Примакова: жестко, без займов МВФ, с твердой рукой Геращенко в ЦБ."]},
+{y:1999,n:"Разворот над Атлантикой",items:[
+ "24 марта — НАТО бомбит Югославию; 30 марта Примаков разворачивает самолёт над Атлантикой, узнав о начале ударов.",
+ "Сентябрь — взрывы жилых домов в Москве, Буйнакске и Волгодонске; страна в панике, вторая чеченская кампания начинается.",
+ "9 августа — Владимир Путин становится премьером; его рейтинг взлетает на чеченской кампании.",
+ "19 декабря — выборы в Думу: блок «Единство» создан за три месяца до выборов и берёт второе место.",
+ "31 декабря в полдень — «Я ухожу… Берегите Россию»: Ельцин досрочно уходит, Путин становится и.о. президента."]},
+{y:2000,n:"Курская: «Я буду с вами»",items:[
+ "26 марта — Путин побеждает в первом туре (52,9%); 7 мая — инаугурация, новый главнокомандующий.",
+ "12 августа — гибель атомной подводной лодки «Курск»: погибли все 118 членов экипажа, спасти их не удалось.",
+ "«Курск» становится первым большим испытанием нового президента: критика СМИ и пересмотр отношений с олигархами.",
+ "«Вертикаль власти»: полпреды в федеральных округах, реформа Совета Федерации.",
+ "Декабрь — законы о гербе, флаге и гимне: музыка Александрова возвращается со словами Михалкова.",
+ "Курс доллара стабилизируется около 28 рублей и почти не меняется четыре года."],
+ img:{src:C+"Vladimir_Putin_22_August_2000-2.jpg?width=800",cap:"22 августа 2000: Путин встречается с родственниками экипажа «Курска»"}},
+{y:2001,n:"Плоский налог и новый мир",items:[
+ "1 января — единая ставка подоходного налога 13% — самая низкая в Европе; в экономику приходят доходы, ранее спрятанные «в конвертах».",
+ "Апрель — «Газпром» берёт контроль над НТВ; Гусинский уезжает из страны, эра независимого общенационального ТВ заканчивается.",
+ "24 июля — Земельный кодекс: в России впервые за десятилетия закреплена частная собственность на землю.",
+ "11 сентября — теракты в США; Россия присоединяется к глобальной антитеррористической коалиции, отношения с Западом теплеют."]},
+{y:2002,n:"«Норд-Ост»",items:[
+ "23–26 октября — захват театрального центра на Дубровке, мюзикл «Норд-Ост»: более 900 заложников, штурм, 130 погибших зрителей и актёров.",
+ "Май — Совет «Россия — НАТО»: бывший главный противник становится партнёром по решению общих угроз.",
+ "Начинается реформа РАО «ЕЭС» Чубайса — одна из самых спорных и масштабных реформ десятилетия.",
+ "Экономика растёт шестой год подряд: нефть дорогая, рубль крепкий, потребление оживает."]},
+{y:2003,n:"Дело ЮКОСа",items:[
+ "25 октября — в новосибирском аэропорту арестован Михаил Ходорковский, глава «ЮКОСа», самый богатый человек России.",
+ "Июнь — референдум в Чечне утверждает республиканскую конституцию: Чечня снова «в составе России».",
+ "7 декабря — выборы в Думу: «Единая Россия» получает 37,6% и конституционное большинство.",
+ "Стартует «Санкт-Петербургская» модель элит: выходцы из Петербурга занимают ключевые посты.",
+ "Актив «ЮКОСа» оценивают в десятки миллиардов долларов — их судьба изменит всю картину российского капитализма."]},
+{y:2004,n:"Беслан и реформа власти",items:[
+ "6 февраля — взрыв в московском метро: 41 погибший.",
+ "1–3 сентября — Беслан: захват школы №1, более 330 погибших, больше половины погибших — дети. Страна в шоке.",
+ "13 сентября — Путин объявляет об отмене прямых выборов губернаторов: главы регионов будут утверждать заксобрания по представлению президента.",
+ "Декабрь — «Юганскнефтегаз» уходит за символические деньги в непонятную «Байкалфинансгрупп», а затем — в «Роснефть».",
+ "Январь готовит гром 2005 года: принимается закон о «монетизации льгот»."]},
+{y:2005,n:"Монетизация и нацпроекты",items:[
+ "Январь — «монетизация льгот»: замена льгот деньгами вызывает протесты пенсионеров по всей стране; правительство в панике ищет надбавки.",
+ "Апрель — запущены национальные проекты: «Здоровье», «Образование», «Доступное жильё», «Развитие АПК».",
+ "Май — Ходорковский и Лебедев получают по 9 лет колонии: «дело ЮКОСа» закончено.",
+ "Идеолог Сурков формулирует «суверенную демократию»; создаётся Общественная палата.",
+ "Инфляция — 10,9%: впервые за всё десятилетие ниже 11%."]},
+{y:2006,n:"Большая восьмёрка в Петербурге",items:[
+ "Январь — газовый конфликт с Украиной: Россия на три дня прекращает поставки, цена для Киева вырастает почти вдвое. Европа встревоженно следит за ходом конфликта.",
+ "Июль — Петербург принимает саммит «Большой восьмёрки»: «энергетическая безопасность» — главная тема повестки.",
+ "Иностранные инвестиции и фонды возвращаются в Россию: крупные банки открывают здесь офисы, а рынок акций бьёт рекорды.",
+ "Экономика растёт восьмой год подряд; инфляция — 9%, исторический минимум эпохи."]},
+{y:2007,n:"Мюнхенская речь",items:[
+ "10 февраля — Путин на Мюнхенской конференции по безопасности: «однополярный мир» неприемлем; Запад в шоке, аналитики пишут о «новой холодной войне».",
+ "Апрель — создана госкорпорация «Роснано»: ставка на нанотехнологии как новый «нефтяной» рынок.",
+ "2 декабря — выборы в Думу: «Единая Россия» — 64,3% и 315 мест из 450.",
+ "Вечером 10 декабря «Единая Россия» предлагает Кремлю первого вице-премьера Дмитрия Медведева как преемника Путина.",
+ "22 апреля — умер первый президент России Борис Ельцин."]},
+{y:2008,n:"Преемник, война, кризис",items:[
+ "2 марта — Дмитрий Медведев избран президентом с 70,3% голосов; 8 мая Путин становится премьером — дуумвират.",
+ "8–12 августа — война с Грузией: пятидневный конфликт вокруг Южной Осетии.",
+ "26 августа — Россия признаёт независимость Южной Осетии и Абхазии.",
+ "Июль — нефть бьёт исторический рекорд $147 за баррель; осенью биржи рушатся, ММВБ останавливает торги.",
+ "Декабрь — поправки к Конституции: срок президента увеличивается с 4 до 6 лет. Эпоха подходит к концу — и в декабре 2008-го уже ясно, что мир не будет прежним."],
+ img:{src:C+"Евгений_Примаков.jpg?width=500",cap:"Евгений Примаков — премьер кризисного 1998-го, символ самостоятельной внешней политики"}}
+];
+
+/* ---------- ДАННЫЕ: ЛИЧНОСТИ ---------- */
+const PEOPLE = [
+{name:"Борис Ельцин",role:"Первый президент России · 1991–1999",img:C+"Борис_Николаевич_Ельцин-1_(cropped)_(cropped).jpg?width=500",
+ txt:"Прораб с Урала, разрушивший партийную вертикаль изнутри. Возглавил сопротивление ГКЧП в 1991-м, провёл приватизацию, пережил дефолт, расстрел парламента и две чеченские кампании. Ушёл сам, в полдень 31 декабря 1999-го: «Я ухожу… Берегите Россию»."},
+{name:"Егор Гайдар",role:"И.о. премьера · архитектор реформ",img:C+"Егор_Гайдар_(29-10-1992).jpg?width=500",
+ txt:"Экономист, которого ненавидели и благодарили. В 35 лет запустил либерализацию цен в январе 1992-го — «шоковую терапию». Аресты, инфляция, пустые полки исчезли — но и сбережения граждан тоже. Умер в 2009-м, оставив мемуары о тех месяцах."},
+{name:"Анатолий Чубайс",role:"Идеолог приватизации",img:C+"Анатолий_Чубайс_(29-10-1992).jpg?width=500",
+ txt:"Глава Госкомимущества, потом вице-премьер и реформатор РАО «ЕЭС». Залоговые аукционы 1995-го, созданные при нём, породили и олигархов, и все последующие вопросы: «почему заводы достались банкам за бесценок?». Один из самых цитируемых политиков 90-х."},
+{name:"Евгений Примаков",role:"Премьер кризисного 1998-го",img:C+"Евгений_Примаков.jpg?width=500",
+ txt:"Разведчик-арабист, министр иностранных дел, премьер после дефолта. Поднял страну без займов МВФ и без «революций». Его разворот самолёта над Атлантикой в 1999-м стал символом внешней политики, не спрашивающей разрешения."},
+{name:"Александр Лебедь",role:"Генерал и миротворец Хасавюрта",img:C+"Evstafiev-general-alexander-lebed17oct96.jpg?width=500",
+ txt:"Десантник-генерал, третье место на президентских выборах 1996-го. Как секретарь Совбеза подписал Хасавюртовские соглашения — конец Первой чеченской войны. Губернатор Красноярского края. Погиб в катастрофе вертолёта в 2002-м."},
+{name:"Геннадий Зюганов",role:"Лидер КПРФ",img:C+"Gennady_Zyuganov.jpg?width=500",
+ txt:"Коммунист, который дважды шёл на президентские выборы — в 1996-м проиграл Ельцину во втором туре, в 2000-м — Путину. Лидер фракции КПРФ в Государственной Думе с 1993 года по сей день."},
+{name:"Юрий Лужков",role:"Мэр Москвы · 1992–2010",img:C+"Yuri_Luzhkov.jpg?width=500",
+ txt:"Человек в кепке, перестроивший Москву: Храм Христа Спасителя, Манежная площадь, «Московский город — хозяин». Строил города и пытался строить большую политику: его блок «Отечество — вся Россия» Кремль победил в 1999-м."},
+{name:"Михаил Ходорковский",role:"Глава «ЮКОСа»",img:C+"M.B.Khodorkovsky.jpg?width=500",
+ txt:"Самый богатый человек России начала 2000-х. Арест 25 октября 2003 года на аэродроме Новосибирска стал точкой невозврата: власти показали, где проходит граница бизнеса. В 2005-м — 9 лет колонии; помилован в 2013-м."},
+{name:"Владимир Путин",role:"Президент с 2000 года",img:C+"Vladimir_Putin_23_August_2000-1.jpg?width=500",
+ txt:"Пришёл из ФСБ, стал премьером в августе 1999-го и через полгода — президентом. Стабилизировал «вертикаль», поставил олигархов «на место», вернул гимн Александрова и символы. В 2008-м стал премьером при преемнике Медведеве."}
+];
+
+/* ---------- ДАННЫЕ: ГАЛЕРЕЯ ---------- */
+const GALLERY = [
+{src:C+"Boris_Yeltsin_22_August_1991-1.jpg?width=900",cap:"<b>22 августа 1991</b> — Ельцин у Белого дома. Триколор поднимается над Москвой как государственный символ."},
+{src:C+"RIAN_archive_37986_Yeltsin,_Kravchuk_and_Shushkevich.jpg?width=900",cap:"<b>8 декабря 1991</b> — Ельцин, Кравчук и Шушкевич в Беловежской пуще подписывают соглашение о создании СНГ."},
+{src:C+"Voucher_(1992).jpg?width=900",cap:"<b>1992</b> — ваучер: «кусок госсобственности», который миллионы россиян потом обменяли на акции, пиво или продали за копейки."},
+{src:C+"Егор_Гайдар_(29-10-1992).jpg?width=900",cap:"<b>29 октября 1992</b> — и.о. премьера Егор Гайдар в Верховном Совете: «шоковая терапия» в разгаре."},
+{src:C+"Evstafiev-general-alexander-lebed17oct96.jpg?width=900",cap:"<b>17 октября 1996</b> — генерал Лебедь на пресс-конференции: только что подписан Хасавюрт."},
+{src:C+"Yuri_Luzhkov.jpg?width=900",cap:"<b>2000</b> — мэр Москвы Юрий Лужков: строитель «новой Москвы» 90-х и неудачный кандидат в президенты-2000."},
+{src:C+"Vladimir_Putin_22_August_2000-2.jpg?width=900",cap:"<b>22 августа 2000</b> — Путин после гибели «Курска»: первое большое испытание нового президента."},
+{src:C+"Евгений_Примаков.jpg?width=900",cap:"<b>2007</b> — Евгений Примаков: человек, соединивший разведку, дипломатию и правительство crisis-эпохи."}
+];
+
+/* ---------- ТИКЕР ---------- */
+const NEWS = ["1991: ГКЧП провалился","1992: цены отпущены, инфляция 2500%","1993: танки у Белого дома","1994: «Чёрный вторник» — рубль −23% за день","1995: залоговые аукционы","1996: Ельцин переизбран во втором туре","1997: объявлена деноминация","1998: ДЕФОЛТ и девальвация","1999: «Я ухожу… Берегите Россию»","2000: избран Путин","2000: погиб «Курск»","2001: подоходный налог 13%","2002: «Норд-Ост»","2003: арест Ходорковского","2004: Беслан","2005: нацпроекты","2006: G8 в Петербурге","2007: Мюнхенская речь","2008: новый президент, война в Грузии, мировой кризис","2008: нефть $147 — исторический рекорд"];
+const tk = NEWS.map(n => '<b>NEWS</b> ' + n + ' &nbsp;·&nbsp; ').join("");
+document.getElementById('ticker').innerHTML = tk + tk;
+
+/* ---------- РЕНДЕР ХРОНИКИ ---------- */
+const tl = document.getElementById('tl');
+tl.innerHTML = TIMELINE.map((t,i)=>`
+<div class="tl-item reveal">
+  <div class="year-card card">
+    <div class="year-head" onclick="this.parentNode.parentNode.classList.toggle('open')">
+      <div class="year-num">${t.y}</div>
+      <div class="year-name">${t.n}</div>
+      <div class="year-arrow">▼</div>
+    </div>
+    <div class="year-body"><div class="year-inner">
+      <ul>${t.items.map(li=>`<li>${li}</li>`).join("")}</ul>
+      ${t.img ? `<div class="year-img"><img src="${t.img.src}" alt="${t.y}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=ph>ФОТО ЭПОХИ НЕДОСТУПНО</div>'"><div class="cap">${t.img.cap}</div></div>` : `<div class="year-img"><div class="ph" style="min-height:220px">★ ${t.y} ★</div></div>`}
+    </div></div>
+  </div>
+</div>`).join("");
+tl.querySelector('.tl-item').classList.add('open');
+
+/* ---------- РЕНДЕР ЛИЧНОСТЕЙ ---------- */
+document.getElementById('pgrid').innerHTML = PEOPLE.map(p=>`
+<div class="person card tilt reveal">
+  <div class="pimg"><img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=ph style=height:250px>ПОРТРЕТ НЕДОСТУПЕН</div>'"></div>
+  <div class="pbody"><h3>${p.name}</h3><div class="role">${p.role}</div><p>${p.txt}</p></div>
+</div>`).join("");
+
+/* ---------- РЕНДЕР ГАЛЕРЕИ ---------- */
+document.getElementById('gal').innerHTML = GALLERY.map(g=>`
+<div class="g card reveal">
+  <div class="gi"><img src="${g.src}" alt="" loading="lazy" onerror="this.parentNode.innerHTML='<div class=ph style=height:230px>ФОТО НЕДОСТУПНО</div>'"></div>
+  <div class="cap">${g.cap}</div>
+</div>`).join("");
+
+/* ---------- НАВИГАЦИЯ ---------- */
+document.querySelectorAll('[data-go]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const el = document.getElementById(b.dataset.go);
+    if(el) el.scrollIntoView({behavior:'smooth'});
+  });
+});
+const secs = ['hero','timeline','people','stats','quiz','gallery'];
+const navBtns = document.querySelectorAll('nav button');
+const io2 = new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){
+      navBtns.forEach(b=>b.classList.toggle('on', b.dataset.go===e.target.id));
+    }
+  });
+},{threshold:.3});
+secs.forEach(id=>{const el=document.getElementById(id); if(el) io2.observe(el);});
+
+/* ---------- ПРОГРЕСС + КНОПКА ВВЕРХ ---------- */
+const bar=document.getElementById('bar'), topBtn=document.getElementById('top');
+addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+  topBtn.classList.toggle('show', h.scrollTop>600);
+});
+topBtn.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+/* ---------- ЧАСТИЦЫ, РЕАГИРУЮЩИЕ НА КУРСОР ---------- */
+const cv=document.getElementById('bg'), ctx=cv.getContext('2d');
+let W,H,pts=[],mouse={x:-999,y:-999};
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+rs(); addEventListener('resize',rs);
+addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+addEventListener('touchmove',e=>{const t=e.touches[0];mouse.x=t.clientX;mouse.y=t.clientY;},{passive:true});
+for(let i=0;i<110;i++) pts.push({x:Math.random()*2000,y:Math.random()*1200,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:Math.random()*1.8+.4});
+const flag=[ 'rgba(255,255,255,.5)','rgba(59,130,246,.6)','rgba(224,49,49,.6)' ];
+(function loop(){
+  ctx.clearRect(0,0,W,H);
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i];
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1;
+    const dx=mouse.x-p.x, dy=mouse.y-p.y, d=Math.hypot(dx,dy);
+    if(d<140){ p.x-=dx/d*1.4; p.y-=dy/d*1.4; }
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);
+    ctx.fillStyle=flag[i%3];ctx.fill();
+  }
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<110){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle='rgba(140,170,255,'+(0.16*(1-d/110))+')';ctx.lineWidth=1;ctx.stroke();}
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ---------- СВЕТ ЗА КУРСОРОМ ---------- */
+const glow=document.getElementById('glow');
+addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';});
+addEventListener('touchmove',e=>{const t=e.touches[0];glow.style.left=t.clientX+'px';glow.style.top=t.clientY+'px';},{passive:true});
+
+/* ---------- 3D-КУБ ---------- */
+const cube=document.getElementById('cube');
+let rx=-18, ry=24, dragging=false, px=0, py=0;
+function rot(e){ if(!dragging)return; ry+=(e.clientX-px)*.4; rx-=(e.clientY-py)*.4; px=e.clientX;py=e.clientY;
+  cube.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)'; }
+addEventListener('mousemove',e=>rot(e));
+addEventListener('touchmove',e=>{const t=e.touches[0];rot(t);},{passive:true});
+addEventListener('mousedown',e=>{if(e.target.closest('.scene')){dragging=true;px=e.clientX;py=e.clientY;}});
+addEventListener('mouseup',()=>dragging=false);
+addEventListener('touchstart',e=>{const t=e.touches[0];if(t.target.closest('.scene')){dragging=true;px=t.clientX;py=t.clientY;}},{passive:true});
+addEventListener('touchend',()=>dragging=false);
+(function auto(){ if(!dragging){ ry+=.12; cube.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)'; } requestAnimationFrame(auto); })();
+
+/* ---------- 3D-НАКЛОН КАРТОЧЕК ---------- */
+document.querySelectorAll('.tilt').forEach(c=>{
+  c.addEventListener('mousemove',e=>{
+    const r=c.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    c.style.transform='perspective(800px) rotateY('+(x*10)+'deg) rotateX('+(-y*10)+'deg) translateY(-4px)';
+  });
+  c.addEventListener('mouseleave',()=>c.style.transform='');
+});
+
+/* ---------- ПОЯВЛЕНИЕ ПРИ СКРОЛЛЕ ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target);}
+}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- СЧЁТЧИКИ ---------- */
+const io3=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting) return;
+  const el=e.target, target=+el.dataset.n;
+  if(target){
+    let v=0; const step=target/60;
+    const iv=setInterval(()=>{ v+=step; if(v>=target){v=target;clearInterval(iv);} el.textContent=(el.dataset.p||'')+Math.round(v)+(el.dataset.s||''); },18);
+  } else { el.textContent=el.dataset.txt; }
+  io3.unobserve(el);
+}),{threshold:.5});
+document.querySelectorAll('.stat .n').forEach(el=>io3.observe(el));
+
+/* ---------- ВИКТОРИНА ---------- */
+const QUIZ=[
+ {q:"Когда подписали Беловежские соглашения?",o:["8 декабря 1991","12 июня 1991","1 октября 1992"],a:0},
+ {q:"С какой даты была либерализована ценовая политика («шоковая терапия»)?",o:["2 января 1992","1 января 1993","11 октября 1994"],a:0},
+ {q:"Что произошло 17 августа 1998 года?",o:["Дефолт по ГКО и девальвация рубля","Деноминация рубля","Подписание мирного договора с Чечнёй"],a:0},
+ {q:"Сколько членов экипажа погибло на АПЛ «Курск»?",o:["118","230","64"],a:0},
+ {q:"Какая единая ставка подоходного налога действовала с 1 января 2001 года?",o:["13%","20%","35%"],a:0},
+ {q:"Чью «Мюнхенскую речь» мира 2007 года считают заявлением о конце однополярности?",o:["Владимира Путина","Дмитрия Медведева","Евгения Примакова"],a:0}
+];
+let qi=0, score=0;
+const qbox=document.getElementById('quizBox');
+function renderQ(){
+  if(qi>=QUIZ.length){
+    const pct=Math.round(score/QUIZ.length*100);
+    const msg = pct>=84?"Отлично! Вы знаете эпоху как настоящий очевидец ★":pct>=50?"Неплохо! Но перечитайте хронику — там много интересного.":"Эпоха жестока, но её можно пересмотреть: прокрутите хронику заново!";
+    qbox.innerHTML='<div class="q">Результат: '+score+' из '+QUIZ.length+'</div><div class="result">'+msg+'</div><button class="btn red again" onclick="qi=0;score=0;renderQ()">Пройти заново</button>';
+    return;
+  }
+  const q=QUIZ[qi];
+  qbox.innerHTML='<div class="q">'+(qi+1)+'. '+q.q+'</div>'+
+    q.o.map((o,i)=>'<button class="opt" onclick="answer(this,'+i+')">'+o+'</button>').join("")+
+    '<div class="meta"><span>Вопрос '+(qi+1)+' из '+QUIZ.length+'</span><span>Счёт: '+score+'</span></div>';
+}
+function answer(btn,i){
+  const q=QUIZ[qi];
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  if(i===q.a){btn.classList.add('ok');score++;}else{btn.classList.add('bad');document.querySelectorAll('.opt')[q.a].classList.add('ok');}
+  setTimeout(()=>{qi++;renderQ();},900);
+}
+renderQ();
+</script>
+</body>
+</html>
