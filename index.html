@@ -164,6 +164,88 @@ footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:40px
 #top:hover{border-color:var(--red);transform:translateY(-4px)}
 .reveal{opacity:0;transform:translateY(34px);transition:.7s}
 .reveal.vis{opacity:1;transform:none}
+
+/* ---------- АНИМАЦИЯ: ТАНК У БЕЛОГО ДОМА ---------- */
+.tank-scene{position:relative;height:250px;margin-top:18px;border-radius:14px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(180deg,#31405f 0%,#182342 55%,#0e1526 100%)}
+.tank-scene .stars{position:absolute;left:0;right:0;top:0;height:45%;
+  background:
+   radial-gradient(2px 2px at 10% 30%,rgba(255,255,255,.8),transparent),
+   radial-gradient(1.5px 1.5px at 28% 55%,rgba(255,255,255,.5),transparent),
+   radial-gradient(2px 2px at 47% 20%,rgba(255,255,255,.7),transparent),
+   radial-gradient(1.5px 1.5px at 66% 45%,rgba(255,255,255,.5),transparent),
+   radial-gradient(2px 2px at 84% 28%,rgba(255,255,255,.7),transparent)}
+.tank-scene .smoke-bg{position:absolute;left:0;right:0;bottom:38px;height:60px;
+  background:radial-gradient(60% 100% at 70% 100%,rgba(255,140,60,.18),transparent 70%)}
+.tank-scene .ground{position:absolute;left:0;right:0;bottom:0;height:40px;
+  background:linear-gradient(#2b3347,#151a28);border-top:1px solid rgba(255,255,255,.14)}
+.tank-scene .house{position:absolute;right:6%;bottom:40px;width:170px;height:128px;animation:hshake 3.2s linear infinite}
+.tank-scene .house .body{position:absolute;left:0;right:0;bottom:0;height:88px;
+  background:linear-gradient(180deg,#eee6d2,#cdc5ac);border-radius:5px 5px 0 0}
+.tank-scene .house .body::after{content:"";position:absolute;left:14px;right:14px;top:16px;bottom:12px;
+  background:repeating-linear-gradient(90deg,rgba(35,45,66,.5) 0 12px,transparent 12px 30px)}
+.tank-scene .house .tower{position:absolute;bottom:86px;width:28px;height:40px;
+  background:linear-gradient(#e6dfcb,#bdb59c);border-radius:4px 4px 0 0}
+.tank-scene .house .tower.t1{left:2px}
+.tank-scene .house .tower.t2{left:calc(50% - 14px);height:48px}
+.tank-scene .house .tower.t3{right:2px}
+.tank-scene .house .flag{position:absolute;left:calc(50% - 1px);bottom:132px;width:2px;height:24px;background:#9aa3b5}
+.tank-scene .house .flag::after{content:"";position:absolute;left:2px;top:1px;width:18px;height:11px;background:#f4f7ff;
+  transform-origin:left center;animation:flagw 1.6s ease-in-out infinite}
+@keyframes flagw{0%,100%{transform:scaleX(1) skewY(0)}50%{transform:scaleX(.7) skewY(8deg)}}
+@keyframes hshake{0%,26%{transform:translate(0,0)}28%{transform:translate(3px,-2px)}
+  31%{transform:translate(-3px,1px)}35%,100%{transform:translate(0,0)}}
+.tank-scene .frameflash{position:absolute;inset:0;background:rgba(255,214,140,.28);opacity:0;
+  animation:fflash 3.2s linear infinite;pointer-events:none}
+@keyframes fflash{0%,21%{opacity:0}23%{opacity:1}30%,100%{opacity:0}}
+.tank-scene .boom{position:absolute;right:calc(6% + 45px);bottom:150px;width:80px;height:80px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,#ffd76b 28%,#ff7a3d 52%,rgba(255,90,40,0) 72%);
+  opacity:0;animation:boomk 3.2s ease-out infinite;pointer-events:none}
+@keyframes boomk{0%,21%{opacity:0;transform:scale(.2)}23.5%{opacity:1;transform:scale(1.45)}
+  33%{opacity:.65;transform:scale(1.05)}42%,100%{opacity:0;transform:scale(.5)}}
+.tank-scene .smoke{position:absolute;width:30px;height:30px;border-radius:50%;
+  background:radial-gradient(circle,rgba(210,215,225,.75),rgba(120,125,138,0) 72%);
+  opacity:0;pointer-events:none}
+.tank-scene .smoke.s1{right:calc(6% + 45px);bottom:165px;animation:smokek 3.2s ease-out infinite}
+.tank-scene .smoke.s2{right:calc(6% + 75px);bottom:158px;animation:smokek 3.2s ease-out infinite;animation-delay:.25s}
+@keyframes smokek{0%,24%{opacity:0;transform:translateY(0) scale(.4)}
+  32%{opacity:.75;transform:translateY(-16px) scale(1)}
+  62%,100%{opacity:0;transform:translateY(-64px) scale(1.7)}}
+.tank-scene .tank{position:absolute;left:5%;bottom:42px;width:160px;height:62px;animation:tdrive 3.2s ease-in-out infinite}
+@keyframes tdrive{0%{transform:translateX(0)}18%{transform:translateX(20px)}
+  60%{transform:translateX(20px)}78%{transform:translateX(8px)}100%{transform:translateX(0)}}
+.tank-scene .tank .track{position:absolute;bottom:0;left:6px;right:6px;height:16px;
+  background:#1a2030;border:1px solid #414c68;border-radius:9px}
+.tank-scene .tank .wh{position:absolute;bottom:3px;width:11px;height:11px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#5d6a8c,#2c3450);border:2px solid #57627f;
+  animation:wspin .8s linear infinite}
+.tank-scene .tank .wh:nth-of-type(1){left:14px}.tank-scene .tank .wh:nth-of-type(2){left:44px}
+.tank-scene .tank .wh:nth-of-type(3){left:74px}.tank-scene .tank .wh:nth-of-type(4){left:104px}
+.tank-scene .tank .wh:nth-of-type(5){left:130px}
+@keyframes wspin{to{transform:rotate(360deg)}}
+.tank-scene .tank .hull{position:absolute;bottom:13px;left:0;right:0;height:26px;
+  background:linear-gradient(180deg,#55654c,#2e382c);border-radius:8px 14px 5px 5px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.15)}
+.tank-scene .tank .turret{position:absolute;bottom:37px;left:40px;width:58px;height:20px;
+  background:linear-gradient(180deg,#5f6f55,#39452f);border-radius:12px 8px 3px 3px}
+.tank-scene .tank .barrel{position:absolute;bottom:43px;left:94px;width:58px;height:6px;
+  background:linear-gradient(180deg,#64735a,#3c4833);border-radius:3px;transform-origin:left center;
+  animation:recoil 3.2s ease-out infinite}
+@keyframes recoil{0%{transform:translateX(-9px)}14%,100%{transform:translateX(0)}}
+.tank-scene .tank .muzzle{position:absolute;bottom:40px;left:150px;width:0;height:0;
+  border-left:18px solid #ffd76b;border-top:9px solid transparent;border-bottom:9px solid transparent;
+  opacity:0;animation:mflash 3.2s linear infinite;filter:drop-shadow(0 0 8px rgba(255,190,80,.9))}
+@keyframes mflash{0%{opacity:1;transform:scale(1.5)}7%,100%{opacity:0;transform:scale(.5)}}
+.tank-scene .shell{position:absolute;bottom:88px;left:calc(5% + 158px);width:12px;height:5px;border-radius:3px;
+  background:linear-gradient(90deg,#fff2c0,#ff8a3d);box-shadow:0 0 12px rgba(255,150,60,.95);
+  opacity:0;animation:shellfly 3.2s linear infinite;pointer-events:none}
+@keyframes shellfly{0%{left:calc(5% + 158px);bottom:88px;opacity:1}
+  4%{opacity:1}23%{left:calc(100% - 195px);bottom:104px;opacity:1}
+  27%,100%{left:calc(100% - 190px);bottom:106px;opacity:0}}
+.tank-scene .sc-cap{position:absolute;left:0;right:0;bottom:6px;text-align:center;
+  font-family:var(--font-head);font-size:10px;letter-spacing:2px;
+  color:rgba(143,163,200,.8);text-transform:uppercase}
+
 @media(max-width:760px){
   .year-inner{grid-template-columns:1fr}
   nav{flex-wrap:wrap;padding:10px 14px}
@@ -451,10 +533,10 @@ const GALLERY = [
  cap:"И.о. премьера Егор Гайдар в Верховном Совете, 29 октября 1992",
  text:"29 октября 1992 года и.о. премьера Егор Гайдар выступал в Верховном Совете, отстаивая курс «шоковой терапии»: либерализацию цен, свободу торговли и жёсткую финансовую политику. 2 января цены были отпущены — за год они выросли примерно в 26 раз, но полки наполнились, дефицит ушёл в прошлое. Рядом с Гайдаром — Анатолий Чубайс, глава Госкомимущества и автор приватизации. Эти двое стали главными символами — и главными мишенями — реформ 90-х.",
  extra:[{src:C+"Анатолий_Чубайс_(29-10-1992).jpg?width=1100",cap:"Анатолий Чубайс в Верховном Совете, 29 октября 1992"}]},
-{t:"4 октября 1993",h:"Танки у Белого дома: расстрел парламента",
+{t:"4 октября 1993",h:"Танки у Белого дома: расстрел парламента",anim:true,
  src:C+"White_House-3.JPG?width=1100",
  cap:"Белый дом после обстрела, октябрь 1993 года",
- text:"Дата, которую нельзя забыть: 4 октября 1993 года, Москва, Новый Арбат и Большой Каменный мост. Кризис начался 21 сентября, когда Ельцин указом №1400 распустил Верховный Совет и Съезд народных депутатов; парламент ответил отстранением президента, и.о. главы государства объявил Руцкой. 3 октября сторонники парламента прорвали оцепление Белого дома, взяли штурмом мэрию и атаковали телецентр Останкино. Вечером в Москву вошли Таманская и Кантемировская дивизии, а утром 4 октября шесть танков выпустили по верхним этажам Белого дома 12 снарядов — здание загорелось, флаг над ним спустили, депутаты вышли под конвоем. Официально погибло около 150 человек. 12 декабря референдум утвердил новую Конституцию с сильной президентской властью — она действует до сих пор.",
+ text:"Дата, которую нельзя забыть: 4 октября 1993 года, Москва, Новый Арбат и Большой Каменный мост. Кризис начался 21 сентября, когда Ельцин указом №1400 распустил Верховный Совет и Съезд народных депутатов; парламент ответил отстранением президента, и.о. главы государства объявил Руцкой. 3 октября сторонники парламента прорвали оцепление Белого дома, взяли штурмом мэрию и атаковали телецентр Останкино. Вечером в Москву вошли Таманская и Кантемировская дивизии, а утром 4 октября шесть танков выпустили по верхним этажам Белого дома 12 снарядов — здание загорелось, флаг над ним спустили, депутаты вышли под конвоем. Официально погибло около 150 человек. 12 декабря референдум утвердил новую Конституцию с сильной президентской властью — она действует до сих пор. Ниже — художественная реконструкция той ночи: танк Т-72 выходит на позицию и ведёт огонь по Белому дому.",
  extra:[
   {src:C+"Evstafiev-tank-oct93.jpg?width=1100",cap:"Танк ведёт огонь по Белому дому, 4 октября 1993 (фото А. Евстафьева)"},
   {src:C+"White_House-2.JPG?width=1100",cap:"Обгоревшие верхние этажи Белого дома, октябрь 1993"}]},
@@ -475,6 +557,31 @@ const GALLERY = [
  cap:"Евгений Примаков",
  text:"Евгений Примаков — разведчик-арабист, министр иностранных дел, премьер дефолтного 1998-го. Его разворот самолёта над Атлантикой 30 марта 1999 года, когда Россия отказалась лететь в Вашингтон на фоне бомбардировок Югославии, вошёл в учебники. Примаков воплотил линию на самостоятельность страны и до конца жизни оставался одним из самых авторитетных государственных деятелей новой России.",extra:[]}
 ];
+
+/* ---------- АНИМИРОВАННАЯ СЦЕНА «ТАНК У БЕЛОГО ДОМА» ---------- */
+function tankSceneHTML(){return `
+<div class="tank-scene">
+  <div class="stars"></div>
+  <div class="smoke-bg"></div>
+  <div class="house">
+    <span class="tower t1"></span><span class="tower t2"></span><span class="tower t3"></span>
+    <span class="body"></span><span class="flag"></span>
+  </div>
+  <div class="boom"></div>
+  <div class="smoke s1"></div><div class="smoke s2"></div>
+  <div class="ground"></div>
+  <div class="tank">
+    <div class="track"></div>
+    <span class="wh"></span><span class="wh"></span><span class="wh"></span><span class="wh"></span><span class="wh"></span>
+    <div class="hull"></div>
+    <div class="turret"></div>
+    <div class="barrel"></div>
+    <div class="muzzle"></div>
+  </div>
+  <div class="shell"></div>
+  <div class="frameflash"></div>
+  <div class="sc-cap">Художественная реконструкция · 4 октября 1993 · обстрел Белого дома</div>
+</div>`;}
 
 /* ---------- ТИКЕР ---------- */
 const NEWS = ["1991: ГКЧП провалился","1992: цены отпущены, инфляция 2500%","1993: танки у Белого дома","1994: «Чёрный вторник» — рубль −23% за день","1995: залоговые аукционы","1996: Ельцин переизбран во втором туре","1997: объявлена деноминация","1998: ДЕФОЛТ и девальвация","1999: «Я ухожу… Берегите Россию»","2000: избран Путин","2000: погиб «Курск»","2001: подоходный налог 13%","2002: «Норд-Ост»","2003: арест Ходорковского","2004: Беслан","2005: нацпроекты","2006: G8 в Петербурге","2007: Мюнхенская речь","2008: новый президент, война в Грузии, мировой кризис","2008: нефть $147 — исторический рекорд"];
@@ -509,7 +616,7 @@ document.getElementById('pgrid').innerHTML = PEOPLE.map(p=>`
 /* ---------- РЕНДЕР ГАЛЕРЕИ (кликабельной) ---------- */
 document.getElementById('gal').innerHTML = GALLERY.map((g,i)=>`
 <div class="g card reveal" onclick="openGal(${i})">
-  <div class="gi" style="position:relative"><img src="${g.src}" alt="" loading="lazy" onerror="this.outerHTML='<div class=ph style=height:230px>ФОТО НЕДОСТУПНО</div>'"><span class="zoom">Подробнее ▸</span></div>
+  ${g.anim ? `<div class="gi">${tankSceneHTML()}</div>` : `<div class="gi" style="position:relative"><img src="${g.src}" alt="" loading="lazy" onerror="this.outerHTML='<div class=ph style=height:230px>ФОТО НЕДОСТУПНО</div>'"><span class="zoom">Подробнее ▸</span></div>`}
   <div class="cap"><b>${g.t}</b> — ${g.h}</div>
 </div>`).join("");
 
@@ -526,10 +633,12 @@ function setMain(src,cap){
 }
 function openGal(i){
   const g=GALLERY[i];
+  document.querySelectorAll('.mbox .tank-scene').forEach(e=>e.remove());
   mDate.textContent='Событие эпохи · '+g.t;
   mTitle.textContent=g.h;
   mText.textContent=g.text;
   setMain(g.src,g.cap);
+  if(g.anim) mText.insertAdjacentHTML('afterend', tankSceneHTML());
   if(g.extra && g.extra.length){
     mThumbs.style.display='grid';
     mThumbs.innerHTML=g.extra.map((e,j)=>`<div class="th" onclick="pickExtra(${i},${j},this)"><img src="${e.src}" loading="lazy" onerror="this.parentNode.remove()"><div class="tc">${e.cap}</div></div>`).join("");
